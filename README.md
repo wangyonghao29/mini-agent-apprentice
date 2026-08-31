@@ -16,18 +16,20 @@
 
 ## 架构
 
-```
-Tauri 2 桌面壳 (Rust)
- ├─ Svelte 5 前端（时间线 / 审批卡 / diff 视图）
- └─ sidecar 进程管理：spawn 后端、stdout 就绪探针、日志转发、进程组清理
-        │ HTTP + SSE
-        ▼
-FastAPI 后端 (Python sidecar)
-   api → agent → llm / tools / store
-        │                  │
-        ▼                  ▼
-   PostgreSQL          LLM API
- （会话/消息/审批）（OpenAI 兼容 / Anthropic）
+```mermaid
+flowchart TB
+    subgraph desktop ["Tauri 2 桌面壳（Rust）"]
+        UI["Svelte 5 前端（时间线 / 审批卡 / diff 视图）"]
+        SC["后端进程管理（spawn · stdout 就绪探针 · 日志转发 · 进程组清理）"]
+    end
+    BE["FastAPI 后端（Python）<br/>api → agent → llm / tools / store"]
+    PG[("PostgreSQL（会话 / 消息 / 审批）")]
+    LLM["LLM API（OpenAI 兼容 / Anthropic）"]
+
+    UI -->|"HTTP + SSE"| BE
+    SC --> BE
+    BE --> PG
+    BE --> LLM
 ```
 
 ## 环境要求
