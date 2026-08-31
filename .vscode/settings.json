@@ -1,0 +1,13 @@
+{
+  // 保存时格式化（只对配置了 defaultFormatter 的语言生效，Python 仍走 just fmt）
+  "editor.formatOnSave": true,
+
+  // 各前端语言的默认格式化器 = Prettier
+  "[svelte]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[javascript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[json]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[jsonc]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[html]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[css]": { "editor.defaultFormatter": "esbenp.prettier-vscode" }
+}

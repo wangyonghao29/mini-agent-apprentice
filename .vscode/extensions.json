@@ -1,0 +1,17 @@
+{
+  "recommendations": [
+    // ---- 前端（frontend/：Svelte 5 + Tailwind v4 + Tauri）----
+    "svelte.svelte-vscode",
+    "bradlc.vscode-tailwindcss",
+    "esbenp.prettier-vscode",
+    "tauri-apps.tauri-vscode",
+    "tamasfe.even-better-toml",
+
+    // ---- 后端（backend/：Python + uv + ruff）----
+    "ms-python.python",
+    "charliermarsh.ruff",
+
+    // ---- Rust（src-tauri/）----
+    "rust-lang.rust-analyzer"
+  ]
+}

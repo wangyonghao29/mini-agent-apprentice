@@ -1,0 +1,55 @@
+[project]
+name = "agent-backend"
+version = "0.1.0"
+description = "基于 FastAPI 的 LLM 后端 API 服务"
+readme = "README.md"
+authors = []
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.19.1",
+    "anthropic>=1.0.0",
+    "fastapi>=0.141.1",
+    "openai>=3.3.1",
+    "psycopg[binary]>=3.3.4",
+    "pydantic-settings>=2.15.0",
+    "sqlalchemy[asyncio]>=2.0",
+    "uvicorn[standard]>=0.52.4",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["httpx>=0.28.1", "pytest>=9.1.1", "ruff>=0.14.0"]
+
+# ==============================
+# Ruff - lint + format
+# ==============================
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+src = ["src"]
+
+[tool.ruff.lint]
+# E  = pycodestyle errors
+# F  = pyflakes（未使用变量、导入错误等）
+# I  = isort（import 排序）
+# UP = pyupgrade（自动升级语法到现代版本）
+# B  = bugbear（常见 bug 模式）
+# SIM = simplify（简化代码）
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ruff.lint.per-file-ignores]
+# 迁移脚本由 alembic 自动生成:单行 Column 定义拆不开、头部模板带预留导入
+"migrations/versions/**" = ["F401", "E501"]
+
+# ==============================
+# basedpyright - 类型检查
+# ==============================
+[tool.basedpyright]
+exclude = [".venv", "migrations"]
+typeCheckingMode = "basic"

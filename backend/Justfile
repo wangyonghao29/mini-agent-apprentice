@@ -1,0 +1,73 @@
+# agent-backend 常用任务入口
+# 用法：just            列出所有命令
+#       just <命令>     执行对应命令
+set dotenv-load := true
+
+# 默认：列出所有可用命令
+default:
+    @just --list
+
+# ---------- 环境 ----------
+
+# 安装依赖（含 dev 依赖）
+sync:
+    uv sync
+
+# 生成 .env（若不存在）
+init: sync
+    @test -f .env || (cp .env.example .env && echo "已生成 .env，请补全其中的配置")
+
+# ---------- 运行 ----------
+
+# 开发模式启动（热重载）
+dev port="8000":
+    uv run uvicorn agent_backend.main:app --reload --port {{ port }}
+
+# 生产模式启动
+run port="8000":
+    uv run uvicorn agent_backend.main:app --host 0.0.0.0 --port {{ port }}
+
+# ---------- 代码质量 ----------
+
+# 代码检查
+lint:
+    uv run ruff check .
+    uv run ruff format --check .
+
+# 自动修复 + 格式化
+fmt:
+    uv run ruff check --fix .
+    uv run ruff format .
+
+# ---------- 测试 ----------
+
+# 运行测试（可追加 pytest 参数，如：just test -k health）
+test *args:
+    uv run pytest {{ args }}
+
+# ---------- 数据库（PostgreSQL） ----------
+
+# 进入 psql 命令行（\dt 列表、\q 退出）——本地 PostgreSQL
+db-shell:
+    psql -h 127.0.0.1 -d mini_agent
+
+# ---------- 数据库（Alembic 迁移） ----------
+
+# 应用所有迁移（服务启动时也会自动升级；此命令用于手动执行/演练）
+migrate:
+    uv run alembic upgrade head
+
+# 生成新迁移：先改 store/models.py 里的模型，再 just revision "add parent_id column"
+revision message:
+    uv run alembic revision --autogenerate -m "{{ message }}"
+
+# 回滚一个版本
+downgrade:
+    uv run alembic downgrade -1
+
+# ---------- 清理 ----------
+
+# 清理缓存与产物
+clean:
+    rm -rf .pytest_cache .ruff_cache
+    find . -type d -name __pycache__ -exec rm -rf {} +

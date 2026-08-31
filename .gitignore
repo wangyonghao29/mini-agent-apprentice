@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# 依赖目录
+node_modules/
+
+# 编辑器（保留共享的插件推荐与格式化设置）
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# AI 助手本地配置
+.zcode
+.claude/settings.local.json

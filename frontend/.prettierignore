@@ -1,0 +1,8 @@
+# 产物与依赖
+node_modules
+dist
+src-tauri/target
+src-tauri/gen
+
+# shadcn-svelte 生成的组件源码：保持上游原样，避免格式化 churn
+src/components/ui
