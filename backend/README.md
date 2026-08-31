@@ -15,34 +15,34 @@ agent（编排）→ api（HTTP 边界）。
 ## 目录结构
 
 ```
-alembic.ini          # Alembic 配置(连接串由 migrations/env.py 从应用配置读取)
-migrations/          # 迁移脚本(versions/ 按日期排列;env.py 挂模型元数据)
+alembic.ini          # Alembic 配置（连接串由 migrations/env.py 从应用配置读取）
+migrations/          # 迁移脚本（versions/ 按日期排列；env.py 挂模型元数据）
 src/agent_backend/
-├── main.py          # 应用装配:lifespan 启动自动迁移、CORS、路由、异常处理器
-├── core/            # 基础设施:所有层都依赖
-│   ├── config.py        # 环境配置(pydantic-settings,.env 覆盖默认值)
-│   ├── response.py      # ApiResponse 统一响应封皮(code/message/data)
+├── main.py          # 应用装配：lifespan 启动自动迁移、CORS、路由、异常处理器
+├── core/            # 基础设施：所有层都依赖
+│   ├── config.py        # 环境配置（pydantic-settings，.env 覆盖默认值）
+│   ├── response.py      # ApiResponse 统一响应封皮（code/message/data）
 │   └── exceptions.py    # AppException 家族 + 全局异常处理器
-├── llm/             # LLM 适配(公开 API 经 __init__ re-export)
-│   └── client.py        # LLM 统一入口 + OpenAI/Anthropic 双协议适配(规范格式:Message/ToolCall)
-├── tools/           # 工具层(公开 API 经 __init__ re-export)
-│   └── registry.py      # Schema+执行体成对定义,TOOLS 列表是唯一事实来源
-├── store/           # 数据访问层(公开 API 经 __init__ re-export)
-│   ├── models.py        # ORM 模型(alembic autogenerate 的依据)
+├── llm/             # LLM 适配（公开 API 经 __init__ re-export）
+│   └── client.py        # LLM 统一入口 + OpenAI/Anthropic 双协议适配（规范格式：Message/ToolCall）
+├── tools/           # 工具层（公开 API 经 __init__ re-export）
+│   └── registry.py      # Schema+执行体成对定义，TOOLS 列表是唯一事实来源
+├── store/           # 数据访问层（公开 API 经 __init__ re-export）
+│   ├── models.py        # ORM 模型（alembic autogenerate 的依据）
 │   ├── database.py      # engine + 会话工厂
 │   ├── conversations.py # 对话 DAO
-│   └── messages.py      # 消息 DAO(协议消息 ↔ 表行)
+│   └── messages.py      # 消息 DAO（协议消息 ↔ 表行）
 ├── agent/           # 智能体循环及其支撑件
-│   ├── loop.py          # 主循环:流式调模型 → 执行工具 → 吐 AgentEvent 过程事件
-│   ├── context.py       # 上下文预算:token 估算 + 按轮次历史裁剪
-│   ├── approvals.py     # 审批状态机:挂起(register)→ 决议(decide)→ 丢弃(discard)
-│   └── extensions.py    # 扩展机制:AGENTS.md 注入 + / 命令 + skills
-└── api/v1/          # HTTP 端点(挂在 /api/v1 前缀下)
-    ├── chat.py           # POST /chat(SSE)、POST /chat/{id}/stop
+│   ├── loop.py          # 主循环：流式调模型 → 执行工具 → 吐 AgentEvent 过程事件
+│   ├── context.py       # 上下文预算：token 估算 + 按轮次历史裁剪
+│   ├── approvals.py     # 审批状态机：挂起（register）→ 决议（decide）→ 丢弃（discard）
+│   └── extensions.py    # 扩展机制：AGENTS.md 注入 + / 命令 + skills
+└── api/v1/          # HTTP 端点（挂在 /api/v1 前缀下）
+    ├── chat.py           # POST /chat（SSE）、POST /chat/{id}/stop
     ├── conversations.py  # 对话 CRUD + 历史恢复
     ├── approvals.py      # 审批查询/决议
-    ├── extensions.py     # 扩展清单(/ 命令 + 技能描述)
-    ├── debug.py          # 调试端点:回显一次真实 LLM 流式请求
+    ├── extensions.py     # 扩展清单（/ 命令 + 技能描述）
+    ├── debug.py          # 调试端点：回显一次真实 LLM 流式请求
     └── health.py         # 健康检查
 ```
 
@@ -98,6 +98,7 @@ alembic 是唯一的建表/改表机制，不使用 create_all。日常改表：
 ## API
 
 所有响应统一封皮 `{code, message, data}`；`code` 为 `success` / `fail`。
+（例外：`POST /chat` 的 SSE 流逐帧下发事件，协议见下文。）
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -106,14 +107,17 @@ alembic 是唯一的建表/改表机制，不使用 create_all。日常改表：
 | POST | `/api/v1/conversations` | 新建对话 |
 | GET | `/api/v1/conversations` | 对话列表（按最近活跃排序） |
 | GET | `/api/v1/conversations/{id}/messages` | 历史时间线（协议消息原样还原） |
-| DELETE | `/api/v1/conversations/{id}` | 删除对话（CASCADE 带走消息与审批） |
+| DELETE | `/api/v1/conversations/{id}` | 删除对话（CASCADE 带走消息） |
 | GET | `/api/v1/approvals/{approval_id}` | 审批详情（`decision: null` = 等待中） |
 | POST | `/api/v1/approvals/{approval_id}/decision` | 批准/拒绝，唤醒挂起的循环 |
 | GET | `/api/v1/extensions` | 扩展清单（/ 命令模板 + 技能描述） |
 | GET | `/api/v1/health` | 健康检查 |
 
 调试端点：`POST /api/v1/debug/llm-echo`（回显一次真实 LLM 流式请求的
-完整过程）、`GET /api/v1/extensions/agents-md`（查看注入的各层指令），
+完整过程；按 OpenAI 兼容形态构造，`AGENT_PROVIDER=anthropic` 时与
+agent 实际请求略有差异）、`GET /api/v1/extensions/agents-md`（查看注入的
+各层指令）、`GET /api/v1/extensions/system-suffix`（查看拼进 system 的
+扩展后缀）、`GET /api/v1/extensions/skills/{name}/render`（按名渲染技能），
 见 `api/v1/debug.py` 与 `api/v1/extensions.py`。
 
 ### SSE 事件协议（`POST /chat`）

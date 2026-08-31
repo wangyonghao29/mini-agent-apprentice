@@ -1,1 +1,1 @@
-Generic single-database configuration with an async dbapi.
+迁移脚本在 versions/ 下按日期排列,用法与改表流程见 backend/README.md 的「表结构变更（alembic）」。

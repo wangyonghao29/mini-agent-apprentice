@@ -20,6 +20,15 @@ Rust 壳负责后端进程管理：spawn Python sidecar → 监听 stdout 探针
 （`AGENT_BACKEND_READY`）判定就绪 → 把端口交给前端；退出时按进程组
 终止整棵进程树。
 
+> [!NOTE]
+> 进程管理使用 Unix 进程组 API，当前仅支持 macOS。
+
+## 图标
+
+`app-icon/source.png` 是应用图标的源文件：修改后运行
+`pnpm tauri icon app-icon/source.png` 重新生成 `src-tauri/icons/` 下
+各平台图标（勿手工编辑 icons/ 内的生成物）。
+
 ## 常用命令
 
 | 命令             | 说明                                              |
