@@ -63,7 +63,7 @@ def list_skills() -> list[SkillMeta]:
 
 def list_commands() -> list[CommandMeta]:
     """子目录递归,相对路径的 / 换成 : 作命名空间(Claude Code 约定:
-    commands/wiwork_h5/test-case.md -> wiwork_h5:test-case);
+    commands/myproj/test-case.md -> myproj:test-case);
     frontmatter 的 description 供菜单展示,正文作模板。同名先到先得。"""
     metas: dict[str, CommandMeta] = {}
     for root in COMMAND_ROOTS:

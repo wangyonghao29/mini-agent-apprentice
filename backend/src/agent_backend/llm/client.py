@@ -62,6 +62,8 @@ class StreamMessageEvent(TypedDict):
 
 StreamEvent = StreamThinkingEvent | StreamTextEvent | StreamMessageEvent
 
+# 单次请求的最大输出 token 上限;AGENT_THINKING_BUDGET 须小于该值
+MAX_OUTPUT_TOKENS = 4096
 
 _openai_client = AsyncOpenAI(
     base_url=settings.agent_openai_base_url or None,
@@ -293,7 +295,7 @@ async def _chat_anthropic(messages: list[Message], tools: list[dict] | None) -> 
         # Omit 是 SDK 新哨兵类型:参数联合按 Omit 标注,运行时同样接受 NOT_GIVEN
         system=cast(str | Iterable[TextBlockParam] | Omit, system or NOT_GIVEN),
         messages=_to_anthropic_messages(non_system),
-        max_tokens=4096,
+        max_tokens=MAX_OUTPUT_TOKENS,
         tools=_to_anthropic_tools(tools),
     )
     return _anthropic_to_message(response)
@@ -317,7 +319,7 @@ async def _stream_chat_anthropic(
         model=settings.agent_anthropic_model,
         system=cast(str | Iterable[TextBlockParam] | Omit, system or NOT_GIVEN),
         messages=_to_anthropic_messages(non_system),
-        max_tokens=4096,
+        max_tokens=MAX_OUTPUT_TOKENS,
         tools=_to_anthropic_tools(tools),
         thinking=cast("ThinkingConfigParam | Omit", _thinking_param()),
     ) as stream:

@@ -12,6 +12,11 @@ from agent_backend.core.config import settings
 
 WORKSPACE = Path(settings.agent_workspace).expanduser().resolve()
 
+# read_file 单次返回的默认行数上限
+READ_FILE_DEFAULT_LIMIT = 500
+# 二进制判定只采样文件头部这么多字节
+BINARY_SNIFF_BYTES = 8192
+
 
 def resolve_inside_workspace(path: str) -> Path:
     target = (WORKSPACE / path).resolve()
@@ -28,20 +33,12 @@ TIME_TOOL_SCHEMA = {
         "name": "get_current_time",
         "description": "获取用户电脑上的当前本地时间。"
         "凡涉及'现在/今天/几点'的问题必须调用。",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "timezone_note": {
-                    "type": "string",
-                    "description": "可选。用户特别强调的时区，如 'UTC'",
-                }
-            },
-        },
+        "parameters": {"type": "object", "properties": {}},
     },
 }
 
 
-def get_current_time(timezone_note: str | None = None) -> str:
+def get_current_time() -> str:
     return json.dumps({"unix": time.time(), "iso": time.strftime("%Y-%m-%d %H:%M:%S")})
 
 
@@ -109,7 +106,8 @@ READ_FILE_SCHEMA = {
     "function": {
         "name": "read_file",
         "description": "读取 workspace 内文本文件的内容。"
-        "长文件默认只返回前 500 行，用 offset/limit 翻页读取后续内容。"
+        f"长文件默认只返回前 {READ_FILE_DEFAULT_LIMIT} 行，"
+        "用 offset/limit 翻页读取后续内容。"
         "修改文件前必须先调用本工具看清现状。",
         "parameters": {
             "type": "object",
@@ -124,7 +122,9 @@ READ_FILE_SCHEMA = {
                 },
                 "limit": {
                     "type": "integer",
-                    "description": "可选。本次读取行数上限，默认 500",
+                    "description": (
+                        f"可选。本次读取行数上限，默认 {READ_FILE_DEFAULT_LIMIT}"
+                    ),
                 },
             },
             "required": ["path"],
@@ -134,16 +134,16 @@ READ_FILE_SCHEMA = {
 
 
 def read_file(path: str, offset: int | None = None, limit: int | None = None) -> str:
-    """读文本:offset(1 起)/ limit(默认 500)翻页;超限截断;二进制报错。"""
+    """读文本:offset(1 起)/ limit 翻页;超限截断;二进制报错。"""
     target = resolve_inside_workspace(path)
     if not target.is_file():
         return json.dumps({"error": f"文件不存在: {path}"})
     raw = target.read_bytes()
-    if b"\x00" in raw[:8192]:  # 头部采样判定二进制即可
+    if b"\x00" in raw[:BINARY_SNIFF_BYTES]:  # 头部采样判定二进制即可
         return json.dumps({"error": "二进制文件，不支持"})
     lines = raw.decode("utf-8", errors="replace").splitlines()
     start = max(offset or 1, 1) - 1
-    limit = limit or 500
+    limit = limit or READ_FILE_DEFAULT_LIMIT
     content = "\n".join(lines[start : start + limit])
     if start + limit < len(lines):
         content += (

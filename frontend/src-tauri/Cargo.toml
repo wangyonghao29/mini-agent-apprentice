@@ -1,7 +1,7 @@
 [package]
 name = "agent-apprentice"
 version = "0.1.0"
-description = "mini-agent 桌面壳：管理 Python 引擎 sidecar"
+description = "agent-apprentice 桌面壳：管理 Python 引擎 sidecar"
 edition = "2021"
 
 [lib]

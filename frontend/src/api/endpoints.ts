@@ -1,10 +1,10 @@
 /**
  * REST 端点——前端 ↔ 后端的全部 REST 通讯面（SSE 流见 sse.ts）。
- * baseUrl 形如 http://127.0.0.1:8765（来自 platform 层），本层拼 /api/v1 前缀。
+ * baseUrl 形如 http://127.0.0.1:<port>（端口由桌面壳动态分配，见 platform 层），本层拼 /api/v1 前缀。
  * 所有函数的失败路径统一抛 ApiError（见 client.ts）。
  */
 import { request } from "./client";
-import type { ApprovalDetail, Conversation, Message } from "./types";
+import type { Conversation, Message } from "./types";
 
 /** 会话列表（后端按 updated_at 倒序 = 最近活跃在前）。 */
 export async function listConversations(
@@ -20,7 +20,7 @@ export async function createConversation(
   return request(`${baseUrl}/api/v1/conversations`, { method: "POST" });
 }
 
-/** 删除会话（CASCADE 带走消息与审批）；404 = 不存在。 */
+/** 删除会话（CASCADE 带走消息）；404 = 不存在。 */
 export async function deleteConversation(
   baseUrl: string,
   conversationId: string,
@@ -48,23 +48,18 @@ export async function stopChat(
   });
 }
 
-/** 扩展机制清单：commands 供 / 菜单列出与发送前展开；skills 供展示（触发走模型）。 */
+/**
+ * 扩展机制清单：commands 供 / 菜单列出与发送前展开；
+ * skills 由模型按 system 提示自行触发（前端暂不展示，字段仅保持契约完整）。
+ */
 export interface Extensions {
   commands: { name: string; description: string; template: string }[];
-  skills: { name: string; description: string }[];
+  skills: { name: string; description: string; path: string }[];
 }
 
 /** / 命令与技能清单（文件约定见 backend/src/agent_backend/agent/extensions.py）。 */
 export async function getExtensions(baseUrl: string): Promise<Extensions> {
   return request(`${baseUrl}/api/v1/extensions`);
-}
-
-/** 审批详情；decision 为 null 表示等待中；410 = 不存在或已结束。 */
-export async function getApproval(
-  baseUrl: string,
-  approvalId: string,
-): Promise<ApprovalDetail> {
-  return request(`${baseUrl}/api/v1/approvals/${approvalId}`);
 }
 
 /**

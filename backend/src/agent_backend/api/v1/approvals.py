@@ -36,6 +36,7 @@ async def get_approval(approval_id: str) -> ApiResponse:
 
 @router.post("/approvals/{approval_id}/decision")
 async def decide_approval(approval_id: str, req: DecisionRequest) -> ApiResponse:
-    """批准/拒绝:唤醒挂起的循环;审批不存在或已结束 → 410(幂等)。"""
+    """批准/拒绝:唤醒挂起的循环。
+    审批不存在或已决议/被清理 → 410(重复决议同样得到 410,非严格幂等)。"""
     approval_manager.decide(approval_id, req.approved)
     return ApiResponse.ok()

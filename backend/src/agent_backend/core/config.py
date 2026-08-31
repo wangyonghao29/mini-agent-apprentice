@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     database_echo: bool = False
 
     # ---- LLM provider ----
-    # openai(含 DeepSeek/GLM/Qwen 等兼容端点)| anthropic
+    # openai（含 DeepSeek/GLM/Qwen 等兼容端点）| anthropic
     agent_provider: str = "openai"
 
     # ---- OpenAI ----
@@ -27,8 +27,9 @@ class Settings(BaseSettings):
     agent_anthropic_model: str = ""
 
     # ---- workspace ----
-    # 智能体唯一可读写的目录(文件工具的第一道安全边界)
-    agent_workspace: str = ""
+    # 智能体唯一可读写的目录(文件工具的第一道安全边界);支持 ~ 展开。
+    # 默认值须指向仓库外的专用目录——绝不能默认到项目目录,否则文件工具可改到自身代码
+    agent_workspace: str = "~/mini-agent-workspace"
 
     # ---- 上下文预算(单位 token) ----
     # 模型上下文窗口(换模型时同步修改)

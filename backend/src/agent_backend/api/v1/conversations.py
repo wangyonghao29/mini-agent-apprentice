@@ -31,5 +31,5 @@ async def get_messages(conversation_id: str) -> ApiResponse:
 async def delete_conversation(conversation_id: str) -> ApiResponse:
     if await store.get_conversation(conversation_id) is None:
         raise NotFoundException("对话不存在")
-    await store.delete_conversation(conversation_id)  # CASCADE 带走它的消息与审批
+    await store.delete_conversation(conversation_id)  # CASCADE 带走它的消息
     return ApiResponse.ok()

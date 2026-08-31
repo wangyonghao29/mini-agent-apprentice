@@ -55,7 +55,7 @@
   </div>
 {:else}
   <div class="prose-chat min-w-0">
-    <!-- eslint-disable-next-line svelte/no-at-html-tags -- DOMPurify 消毒后才注入 -->
+    <!-- html 由 DOMPurify 消毒后才注入（见上方 script） -->
     {@html html}
     {#if streaming}<span
         class="ml-0.5 inline-block h-4 w-[3px] translate-y-0.5 animate-pulse rounded-full bg-primary"

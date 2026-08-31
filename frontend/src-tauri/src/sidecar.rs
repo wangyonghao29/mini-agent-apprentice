@@ -5,6 +5,7 @@
 //! 迁移等资源初始化全部完成，比「端口能连」更可靠。
 //! macOS 杀进程树：spawn 时 `process_group(0)` 让 uv 自立进程组（它会再 fork
 //! python 子进程），退出时 `kill(-pgid, SIGKILL)`——只杀 uv 本体会留孤儿。
+//! 进程组与 PATH 处理均为 Unix 专有，本模块（乃至桌面壳）当前仅支持 macOS。
 
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -175,6 +176,8 @@ fn backend_dir() -> PathBuf {
 }
 
 fn homebrew_path() -> String {
+    // Homebrew 目录为 macOS 硬编码（Apple Silicon 在前）;GUI 应用继承的 PATH
+    // 缺这些目录,uv/psycopg 等可能拉不起来
     let path = std::env::var("PATH").unwrap_or_default();
     format!("{path}:/opt/homebrew/bin:/usr/local/bin")
 }
@@ -184,5 +187,7 @@ fn free_port() -> u16 {
     std::net::TcpListener::bind("127.0.0.1:0")
         .and_then(|l| l.local_addr())
         .map(|addr| addr.port())
+        // 兜底:系统调用失败时退回 8000(与 just dev 默认端口一致,冲突时后端起不来,
+        // 错误会经 backend:error 透出)
         .unwrap_or(8000)
 }

@@ -1,6 +1,7 @@
 # 产物与依赖
 node_modules
 dist
+pnpm-lock.yaml
 src-tauri/target
 src-tauri/gen
 

@@ -3,6 +3,7 @@
    *  看参数与结果（浅色 mono 块）。写入类工具的审批子状态内嵌 ApprovalCard
    *  （等待中保持展开，已决议折叠成一行）。 */
   import {
+    BookOpen,
     Calculator,
     Check,
     ChevronRight,
@@ -42,11 +43,13 @@
 
   let open = $state(false);
 
+  // 未映射的工具统一回退 Wrench
   const TOOL_ICON: Record<string, typeof Wrench> = {
     get_current_time: Clock,
     calculator: Calculator,
     list_dir: Folder,
     read_file: FileText,
+    read_skill: BookOpen,
     write_file: FilePlus2,
     edit_file: Pencil,
   };
@@ -131,12 +134,13 @@
   {/if}
 
   {#if tool.approval}
+    {@const approval = tool.approval}
     <ApprovalCard
       tool={tool.name}
-      diff={tool.approval.diff}
-      decision={tool.approval.decision}
-      timedOut={tool.approval.timedOut}
-      onDecide={(approved) => onDecide(tool.approval!.id, approved)}
+      diff={approval.diff}
+      decision={approval.decision}
+      timedOut={approval.timedOut}
+      onDecide={(approved) => onDecide(approval.id, approved)}
     />
   {/if}
 </div>

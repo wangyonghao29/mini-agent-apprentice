@@ -14,8 +14,8 @@
     appStore,
     createConversation,
     decideApproval,
+    deleteConversation,
     loadConversations,
-    removeConversation,
     selectConversation,
     sendMessage,
     stopRunning,
@@ -51,7 +51,7 @@
     {runningIds}
     onSelect={(id) => void selectConversation(baseUrl, id)}
     onCreate={() => void createConversation(baseUrl)}
-    onDelete={(id) => void removeConversation(baseUrl, id)}
+    onDelete={(id) => void deleteConversation(baseUrl, id)}
   />
   <main class="flex min-w-0 flex-1 flex-col">
     {#if backendStore.status !== "ready"}

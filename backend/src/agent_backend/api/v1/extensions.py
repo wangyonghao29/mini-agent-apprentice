@@ -10,7 +10,8 @@ router = APIRouter(tags=["extensions"])
 
 @router.get("/extensions")
 async def get_extensions() -> ApiResponse:
-    """commands 供前端 / 菜单列出与发送前展开"""
+    """扩展清单:commands 供前端的斜杠命令菜单列出与发送前展开;
+    skills 由模型按 system 提示自行触发读取,前端暂不展示。"""
     return ApiResponse.ok(
         {
             "commands": [
@@ -38,11 +39,13 @@ async def get_agents_md() -> ApiResponse:
 
 @router.get("/extensions/system-suffix")
 async def get_system_suffix() -> ApiResponse:
+    """仅调试。查看拼进 system 的扩展后缀(指令 + 技能清单)的实际内容与长度。"""
     suffix = extensions.build_system_suffix()
     return ApiResponse.ok({"chars": len(suffix), "suffix": suffix})
 
 
 @router.get("/extensions/skills/{name}/render")
 async def debug_render_skill(name: str) -> ApiResponse:
+    """仅调试。按名渲染技能,返回原始 JSON 与解析结果。"""
     raw = extensions.render_skill(name)
     return ApiResponse.ok({"raw": raw, "parsed": json.loads(raw)})

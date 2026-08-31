@@ -53,23 +53,3 @@ class MessageRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
-
-
-class ApprovalRow(Base):
-    __tablename__ = "approvals"
-    __table_args__ = (
-        CheckConstraint(
-            "decision IN ('approved', 'denied')", name="approvals_decision_check"
-        ),
-    )
-
-    id: Mapped[str] = mapped_column(Text, primary_key=True)
-    conversation_id: Mapped[str] = mapped_column(
-        Text, ForeignKey("conversations.id", ondelete="CASCADE")
-    )
-    tool_name: Mapped[str] = mapped_column(Text)
-    arguments: Mapped[str] = mapped_column(Text)
-    decision: Mapped[str | None] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
-    )

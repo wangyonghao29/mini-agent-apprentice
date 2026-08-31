@@ -82,8 +82,10 @@ export async function createConversation(baseUrl: string): Promise<void> {
   }
 }
 
-/** 删除会话（运行中的禁止删）；删的是当前会话则切到列表剩余的第一个 */
-export async function removeConversation(
+/** 删除会话（运行中的禁止删）；删的是当前会话则切到列表剩余的第一个。
+ * 与 API 层 deleteConversation 同名：这里是「UI 删除动作」（含守卫与切换），
+ * API 层是纯 REST 调用。 */
+export async function deleteConversation(
   baseUrl: string,
   id: string,
 ): Promise<void> {

@@ -2,7 +2,7 @@
 
 ApprovalManager 登记 / 查询 / 决议 / 丢弃(内存 dict,id 用 uuid4)。
 挂起 = agent 循环 await 一个 asyncio.Event,决议端点 set 它。
-审批状态存内存,进程重启即丢失;历史审批由数据库另行留痕。
+审批只存在于内存与 SSE 事件流,不落库,进程重启即丢失。
 """
 
 import asyncio

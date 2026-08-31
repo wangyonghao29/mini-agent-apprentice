@@ -21,5 +21,3 @@ htmlcov/
 # 编辑器
 .DS_Store
 *.swp
-
-temp_test.py

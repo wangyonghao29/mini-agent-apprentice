@@ -33,7 +33,7 @@ interface EventPayload {
 }
 
 export interface PlatformAdapter {
-  /** sidecar 就绪后的 API 基址，如 "http://127.0.0.1:8765"。就绪前调用会等到 ready 事件再返回。 */
+  /** sidecar 就绪后的 API 基址，如 "http://127.0.0.1:<port>"（端口动态分配）。就绪前调用会等到 ready 事件再返回。 */
   getApiBaseUrl(): Promise<string>;
   /** 订阅 Rust 壳转发的 backend:* 事件；返回同步取消订阅函数（listen 本身是异步的，这里收口）。 */
   onBackendEvent<N extends BackendEventName>(

@@ -1,6 +1,7 @@
 /**
  * 后端契约类型——与 backend/src/agent_backend 的实际实现一一对应（事实源是代码）。
- * REST 前缀 /api/v1；所有响应统一封皮，错误（409/404/410/422…）也是封皮。
+ * REST 前缀 /api/v1；REST 响应统一封皮，错误（409/404/410/422…）也是封皮
+ * （例外：POST /chat 的 SSE 流逐帧下发裸事件，见下方 AgentEvent）。
  */
 
 /** 统一响应封皮 */
@@ -37,15 +38,6 @@ export interface Message {
   tool_calls?: ToolCallRef[];
   /** role=tool 时带：与 assistant.tool_calls[].id 配对 */
   tool_call_id?: string;
-}
-
-/** 审批详情（GET /approvals/{id}；decision 为 null 表示等待中，410 = 不存在/已结束） */
-export interface ApprovalDetail {
-  id: string;
-  tool: string;
-  arguments: Record<string, unknown>;
-  diff: DiffLine[] | null;
-  decision: boolean | null;
 }
 
 /** SSE 事件（POST /chat 逐帧 data 载荷，前端按 type 分发） */
