@@ -25,12 +25,14 @@ def run_db_migrations() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await asyncio.to_thread(run_db_migrations)
+    # sidecar 握手信号:src-tauri 的 sidecar.rs 靠 stdout 探测这行输出判断后端就绪,
+    # 不能改成 logging(默认走 stderr)或删除
     print("AGENT_BACKEND_READY", flush=True)
     yield
     await store.close_db()
 
 
-app = FastAPI(title="agent-api", lifespan=lifespan)
+app = FastAPI(title="agent-backend", lifespan=lifespan)
 
 register_exception_handlers(app)
 

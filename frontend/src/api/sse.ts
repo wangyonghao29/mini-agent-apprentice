@@ -55,7 +55,12 @@ export async function streamChat(
         .split("\n")
         .find((line) => line.startsWith("data:"));
       if (!dataLine) continue;
-      handlers.onEvent(JSON.parse(dataLine.slice(5).trim()) as AgentEvent);
+      try {
+        handlers.onEvent(JSON.parse(dataLine.slice(5).trim()) as AgentEvent);
+      } catch {
+        // 单帧损坏只丢弃该帧,不让整条流中断成"连接中断"
+        console.warn("丢弃无法解析的 SSE 帧", frame);
+      }
     }
   };
   try {

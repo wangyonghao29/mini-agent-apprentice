@@ -26,7 +26,11 @@
   $effect(() => {
     const baseUrl = backendStore.baseUrl;
     if (!baseUrl) return;
-    void getExtensions(baseUrl).then((data) => (extensions = data));
+    // 失败静默:命令列表拿不到只是 / 菜单为空,不值得打断用户
+    void getExtensions(baseUrl).then(
+      (data) => (extensions = data),
+      () => {},
+    );
   });
 
   // 草稿以 / 开头即进入命令模式：按已敲的前缀过滤菜单

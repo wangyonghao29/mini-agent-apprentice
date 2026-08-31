@@ -175,11 +175,11 @@ async def run_agent(
             approval_manager.discard(approval.id)
             approval = None
             if approved:
-                result, ok = execute_tool(name, arguments)
+                result, ok = _execute_tool(name, arguments)
             else:
                 result, ok = _rejection_result(timed_out), False
         else:
-            result, ok = execute_tool(name, arguments)
+            result, ok = _execute_tool(name, arguments)
         await record({"role": "tool", "tool_call_id": call["id"], "content": result})
         yield {
             "type": "tool_result",
@@ -204,7 +204,11 @@ async def run_agent(
                     yield {"type": "delta", "text": event["delta"]}
                 else:
                     final = event["message"]
-            assert final is not None
+            if final is None:
+                # 流结束却没拿到消息(网络中断等):明确报错并收尾,
+                # done 随后发出,前端才能释放运行态
+                yield {"type": "error", "message": "模型没有返回内容，请重试"}
+                break
             await record(final)
 
             tool_calls = final.get("tool_calls")
@@ -226,7 +230,7 @@ async def run_agent(
         raise
 
 
-def execute_tool(name: str, arguments: dict) -> tuple[str, bool]:
+def _execute_tool(name: str, arguments: dict) -> tuple[str, bool]:
     tool = TOOL_REGISTRY.get(name)
     if tool is None:
         return json.dumps({"error": f"未知工具：{name}"}), False

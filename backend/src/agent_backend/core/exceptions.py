@@ -1,6 +1,7 @@
 """应用异常与全局异常处理器:业务代码只管抛 AppException 子类,
 这里统一转成 ApiResponse 封皮的 JSON 响应,端点里不再手写 try/except。"""
 
+import logging
 from typing import Any, ClassVar, cast
 
 from fastapi import FastAPI, Request
@@ -10,6 +11,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ExceptionHandler
 
 from agent_backend.core.response import ApiResponse
+
+logger = logging.getLogger(__name__)
 
 
 class AppException(Exception):
@@ -53,7 +56,8 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(status_code=422, content=resp.model_dump())
 
     async def handle_unknown(request: Request, e: Exception):
-        # 兜底:未知异常不把内部细节暴露给客户端
+        # 兜底:不把内部细节暴露给客户端,但完整堆栈进日志供排查
+        logger.exception("未处理异常: %s", e)
         resp = ApiResponse.fail(message="服务器内部错误")
         return JSONResponse(status_code=500, content=resp.model_dump())
 

@@ -53,7 +53,7 @@ async def chat(req: ChatRequest) -> StreamingResponse:
                 if event["type"] == "done":
                     await store.touch_conversation(req.conversation_id)
                     await _maybe_rename(req.conversation_id, history)
-                yield f"data: {json.dumps(event)}\n\n"
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
         except ContextTooLongError:
             yield (
                 "data: "
@@ -61,7 +61,23 @@ async def chat(req: ChatRequest) -> StreamingResponse:
                     {
                         "type": "error",
                         "message": "这条消息太长了，超出上下文预算，请缩短后重试",
-                    }
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n\n"
+            )
+        except Exception:
+            # 网络/写库等意外异常(CancelledError 等不走这里,交给 finally 清理):
+            # 补发 error 帧,避免前端无提示断流
+            logger.exception("对话 %s 的任务异常中断", req.conversation_id)
+            yield (
+                "data: "
+                + json.dumps(
+                    {
+                        "type": "error",
+                        "message": "任务异常中断，请重试；已生成的内容已保留",
+                    },
+                    ensure_ascii=False,
                 )
                 + "\n\n"
             )
